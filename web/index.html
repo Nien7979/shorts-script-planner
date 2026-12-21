@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Script Planner</title><meta name="description" content="Chấm hook, ước lượng thoại, sinh phụ đề SRT cho video ngắn">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8b5cf6">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shorts Planner"><link rel="apple-touch-icon" href="icon-192.png">
+<style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+main{max-width:640px;margin:auto;padding:20px}h1{font-size:26px}label{display:block;margin:14px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:16px}
+button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:12px;background:#8b5cf6;color:#111;font-size:17px;font-weight:700}
+pre{white-space:pre-wrap;background:#1e293b;padding:16px;border-radius:12px;min-height:60px}.hint{color:#94a3b8}</style></head><body><main>
+<h1>Shorts Script Planner</h1><p class="hint">Chấm hook, ước lượng thoại, sinh phụ đề SRT cho video ngắn. Chạy offline sau lần mở đầu. Android: Chrome → Cài đặt ứng dụng. iOS: Safari → Chia sẻ → Thêm vào Màn hình chính.</p>
+
+<label>Hook 0–2 giây</label><input id=hook value="Con muốn trả lại quà!">
+<label>Các dòng thoại (mỗi dòng một câu)</label><textarea id=lines rows=5>Con chỉ muốn Ba nghỉ một ngày
+Cả nhà mình chơi với nhau thôi</textarea>
+<button onclick=calc()>Lập kế hoạch + SRT</button><pre id=out></pre>
+<script>
+const CONFLICT=["nhưng","mà","đừng","sai","thật ra","bất ngờ","khóc","giận","trả lại","không ngờ","chỉ","duy nhất","cuối cùng"];
+let words=s=>(s.match(/\S+/g)||[]).length;
+function ts(sec){let ms=Math.round(sec*1000),h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);ms%=60000;let s=Math.floor(ms/1000);ms%=1000;
+return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0')}
+function calc(){let h=hook.value.trim(),ls=lines.value.split('\n').map(x=>x.trim()).filter(Boolean),all=[h,...ls];
+let w=words(h),score=0,why=[];
+if(w<=8&&w>0){score+=4;why.push('Ngắn, đọc kịp 2 giây đầu')}else if(w<=12){score+=2;why.push('Hơi dài cho 2 giây đầu')}else why.push('Quá dài');
+if(CONFLICT.some(x=>h.toLowerCase().includes(x))){score+=4;why.push('Có xung đột/bất ngờ')}
+if(h.includes('?')||h.includes('!')){score+=2;why.push('Có dấu câu cảm xúc')}
+let total=all.reduce((s,x)=>s+words(x),0),secs=(total/2.6).toFixed(1),t=0,srt='';
+all.forEach((line,i)=>{let d=Math.max(0.8,words(line)/2.6);srt+=`${i+1}\n${ts(t)} --> ${ts(t+d)}\n${line}\n\n`;t+=d+0.15});
+out.textContent=`Hook: ${Math.min(score,10)}/10 — ${why.join('; ')}\nTổng ${total} từ, ước lượng ${secs} giây ${secs>=18&&secs<=25?'(trong khung 18–25s)':'(ngoài khung 18–25s)'}\n\n${srt}`}
+calc();
+</script>
+</main><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

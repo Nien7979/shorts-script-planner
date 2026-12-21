@@ -28,3 +28,10 @@ python3 -m unittest discover -s tests -v
 
 ## Giấy phép
 MIT — xem file LICENSE.
+
+## Tải ứng dụng (Windows / macOS / Android / iOS)
+- **Windows**: file `shorts-script-planner-windows.exe` trong [Releases](https://github.com/Nien7979/shorts-script-planner/releases) — chạy trực tiếp.
+- **macOS** (Apple Silicon): `shorts-script-planner-macos.zip` trong Releases — giải nén, chuột phải app → Mở lần đầu.
+- **Android**: `shorts-script-planner-android.apk` trong Releases — cài trực tiếp.
+- **iOS/iPhone**: mở https://nien7979.github.io/shorts-script-planner/ bằng Safari → Chia sẻ → **Thêm vào Màn hình chính** (PWA chạy offline). Không có IPA cài trực tiếp vì Apple yêu cầu ký bằng tài khoản Apple Developer trả phí.
+- Chạy từ mã nguồn: `python3 app.py` (GUI) hoặc xem thư mục `web/` (PWA).
